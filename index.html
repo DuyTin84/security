@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toàn Tập Bảo Mật Web: Từ JWT, Dò Mật Khẩu, DDoS Đến OWASP Top 10</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --primary-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --cyan: #0891b2;
+      --cyan-soft: #ecfeff;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 10px;
+      --sidebar-w: 276px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.15);
+      --primary-hover: #60a5fa;
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(248, 113, 113, 0.35);
+      --warning: #fbbf24;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --warning-border: rgba(251, 191, 36, 0.35);
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --success-border: rgba(52, 211, 153, 0.35);
+      --purple: #a78bfa;
+      --purple-soft: rgba(139, 92, 246, 0.15);
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.14);
+      --code-bg: #020617;
+      --code-text: #e2e8f0;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+      font-size: 14.8px;
+    }
+
+    .layout { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+      overflow-y: auto;
+      transition: transform 0.25s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-icon {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; flex-shrink: 0;
+    }
+
+    .brand-text h1 { font-size: 14.8px; font-weight: 800; line-height: 1.25; }
+    .brand-text span { font-size: 11.8px; color: var(--text-muted); }
+
+    .nav-group { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+    .nav-label {
+      font-size: 10.8px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-muted);
+      margin: 10px 8px 4px;
+    }
+
+    .nav-link {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 9px; border-radius: 8px;
+      color: var(--text-muted); text-decoration: none;
+      font-size: 13px; font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .nav-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 5px;
+      background: var(--surface-alt);
+      font-size: 11px; font-weight: 700; color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .nav-link.active .nav-num, .nav-link:hover .nav-num {
+      background: var(--primary); color: #fff;
+    }
+
+    .sidebar-footer {
+      padding-top: 12px; margin-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex; gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 12px; border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt); color: var(--text);
+      font-size: 12.8px; font-weight: 600; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Mobile Header */
+    .mobile-header {
+      display: none;
+      position: sticky; top: 0; z-index: 35;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      align-items: center; justify-content: space-between;
+    }
+    .overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.5); z-index: 38;
+    }
+
+    /* Main Content */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      max-width: 1120px;
+      padding: 24px 32px 72px;
+      width: 100%;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #6d28d9 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 24px 28px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow);
+    }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .hero-badge {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11.8px; font-weight: 600;
+    }
+    .hero h2 { font-size: 24px; font-weight: 800; margin-bottom: 8px; line-height: 1.25; }
+    .hero p { color: rgba(255, 255, 255, 0.9); max-width: 820px; font-size: 14.2px; }
+
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 10px; margin-top: 18px;
+    }
+    .stat-card {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 9px; padding: 10px 13px;
+    }
+    .stat-card strong { display: block; font-size: 19px; font-weight: 800; }
+    .stat-card span { font-size: 11.8px; color: rgba(255, 255, 255, 0.85); }
+
+    /* Sections */
+    section { margin-bottom: 36px; scroll-margin-top: 20px; }
+    .section-header {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 14px; padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+    }
+    .section-tag {
+      background: var(--primary-soft); color: var(--primary);
+      font-size: 11.5px; font-weight: 800;
+      padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+    }
+    .section-header h2 { font-size: 20px; font-weight: 800; }
+
+    h3 { font-size: 15.8px; font-weight: 700; margin: 16px 0 8px; }
+    h4 { font-size: 14px; font-weight: 700; margin-bottom: 5px; }
+    p { margin-bottom: 8px; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card > h3:first-child { margin-top: 0; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+    /* Callouts */
+    .callout {
+      padding: 12px 15px; border-radius: 9px;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+      margin: 12px 0; font-size: 13.8px;
+    }
+    .callout.danger { border-left-color: var(--danger); background: var(--danger-soft); }
+    .callout.warning { border-left-color: var(--warning); background: var(--warning-soft); }
+    .callout.success { border-left-color: var(--success); background: var(--success-soft); }
+    .callout strong { display: block; margin-bottom: 3px; }
+
+    /* Part boxes */
+    .part-box {
+      border-radius: 9px; padding: 13px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .part-box p:last-child, .part-box ul:last-child { margin-bottom: 0; }
+
+    /* Attack/Defense split box */
+    .split-box {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px;
+    }
+    .box-attack, .box-defense {
+      padding: 11px 13px; border-radius: 8px; font-size: 13.5px;
+    }
+    .box-attack { background: var(--danger-soft); border: 1px solid var(--danger-border); }
+    .box-defense { background: var(--success-soft); border: 1px solid var(--success-border); }
+    .box-attack h4 { color: var(--danger); font-size: 12.2px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .box-defense h4 { color: var(--success); font-size: 12.2px; text-transform: uppercase; letter-spacing: 0.03em; }
+
+    /* Accordion Attack Cards */
+    .atk-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .atk-header {
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      cursor: pointer; user-select: none;
+    }
+    .atk-header:hover { background: var(--surface-alt); }
+    .atk-title-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+    .atk-title { font-weight: 700; font-size: 14.5px; }
+    .atk-chevron { font-size: 11px; color: var(--text-muted); transition: transform 0.2s ease; flex-shrink: 0; }
+    .atk-card.open .atk-chevron { transform: rotate(180deg); }
+    .atk-body {
+      display: none;
+      padding: 12px 16px 15px;
+      border-top: 1px solid var(--border);
+    }
+    .atk-card.open .atk-body { display: block; }
+
+    /* Badges */
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 11.2px; font-weight: 700; white-space: nowrap;
+    }
+    .b-critical { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+    .b-high { background: var(--warning-soft); color: var(--warning); border: 1px solid var(--warning-border); }
+    .b-medium { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--border); }
+    .b-safe { background: var(--success-soft); color: var(--success); border: 1px solid var(--success-border); }
+    .b-cat { background: var(--purple-soft); color: var(--purple); }
+    .b-cyan { background: var(--cyan-soft); color: var(--cyan); }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%; overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      margin: 10px 0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.3px; }
+    th, td {
+      padding: 9px 12px; text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700; font-size: 12px;
+      text-transform: uppercase; letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    /* JWT visual */
+    .jwt-visual {
+      background: var(--code-bg); color: #fff;
+      padding: 13px 16px; border-radius: 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px; word-break: break-all; margin-bottom: 12px; line-height: 1.6;
+    }
+    .jwt-h { color: #fb7185; font-weight: 600; }
+    .jwt-p { color: #c084fc; font-weight: 600; }
+    .jwt-s { color: #38bdf8; font-weight: 600; }
+    .jwt-dot { color: #94a3b8; font-weight: 800; }
+
+    /* Code */
+    pre {
+      background: var(--code-bg); color: var(--code-text);
+      padding: 13px 15px; border-radius: 8px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px; line-height: 1.52;
+      margin: 8px 0 10px; position: relative;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.89em; background: var(--surface-alt);
+      padding: 1px 5px; border-radius: 4px; color: var(--primary);
+    }
+    pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+
+    .code-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0; }
+    .code-panel { border-radius: 9px; overflow: hidden; border: 1px solid var(--border); }
+    .code-panel-head {
+      padding: 6px 11px; font-size: 12.2px; font-weight: 700;
+    }
+    .code-panel.bad .code-panel-head { background: var(--danger-soft); color: var(--danger); border-bottom: 1px solid var(--danger-border); }
+    .code-panel.good .code-panel-head { background: var(--success-soft); color: var(--success); border-bottom: 1px solid var(--success-border); }
+    .code-panel pre { margin: 0; border-radius: 0; }
+
+    .copy-btn {
+      position: absolute; top: 7px; right: 7px;
+      padding: 3px 8px; font-size: 11px; border-radius: 5px;
+      border: 1px solid #334155; background: #1e293b; color: #cbd5e1;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #334155; color: #fff; }
+
+    /* Tabs */
+    .tabs {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px; padding-bottom: 8px;
+    }
+    .tab-btn {
+      padding: 6px 12px; border-radius: 7px;
+      border: 1px solid transparent; background: transparent;
+      color: var(--text-muted); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary-soft); color: var(--primary); border-color: var(--primary);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Flow steps */
+    .flow-steps { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+    .flow-step {
+      display: flex; gap: 11px; align-items: flex-start;
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 13px;
+    }
+    .flow-num {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--primary); color: #fff;
+      font-weight: 800; font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .flow-step.alert { background: var(--danger-soft); border-color: var(--danger-border); }
+    .flow-step.alert .flow-num { background: var(--danger); }
+    .flow-step p { margin: 0; font-size: 13.3px; color: var(--text-muted); }
+    .flow-step.alert p { color: var(--text); }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      margin-bottom: 12px;
+      background: var(--surface); padding: 10px 12px;
+      border-radius: var(--radius); border: 1px solid var(--border);
+    }
+    .search-input {
+      flex: 1; min-width: 220px;
+      padding: 7px 11px; border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg); color: var(--text);
+      font-size: 13.3px; outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt); color: var(--text-muted);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip.active, .chip:hover {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+
+    ul.clean-list { padding-left: 19px; margin: 5px 0 8px; }
+    ul.clean-list li { margin-bottom: 4px; }
+
+    /* Defense Layer Diagram */
+    .layers-stack { display: flex; flex-direction: column; gap: 7px; margin: 10px 0; }
+    .layer-row {
+      display: grid; grid-template-columns: 185px 1fr; gap: 12px; align-items: center;
+      padding: 9px 13px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface-alt);
+      font-size: 13.3px;
+    }
+    .layer-name { font-weight: 800; color: var(--primary); }
+
+    @media (max-width: 960px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .overlay.open { display: block; }
+      .mobile-header { display: flex; }
+      .main { margin-left: 0; padding: 16px 14px 56px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .grid-3, .code-compare, .split-box, .layer-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Topbar -->
+  <header class="mobile-header">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="btn" id="menuBtn">☰ Mục lục</button>
+      <strong style="font-size:14.5px;">Toàn Tập Bảo Mật Web</strong>
+    </div>
+    <button class="btn theme-toggle">🌙 Tối</button>
+  </header>
+  <div class="overlay" id="overlay"></div>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">SEC</div>
+        <div class="brand-text">
+          <h1>Web Security Handbook</h1>
+          <span>Tổng hợp Kiến thức Toàn diện</span>
+        </div>
+      </div>
+
+      <nav class="nav-group">
+        <div class="nav-label">Kiến thức cốt lõi</div>
+        <a class="nav-link active" href="#sec-overview"><span class="nav-num">1</span>Tổng quan &amp; Phòng thủ nhiều lớp</a>
+        <a class="nav-link" href="#sec-dos"><span class="nav-num">2</span>Tấn công làm Sập Web (DoS/DDoS)</a>
+        <a class="nav-link" href="#sec-auth"><span class="nav-num">3</span>Dò Mật khẩu &amp; Xác thực</a>
+        <a class="nav-link" href="#sec-jwt"><span class="nav-num">4</span>JWT, Access &amp; Refresh Token</a>
+        <a class="nav-link" href="#sec-injection"><span class="nav-num">5</span>Tiêm mã độc (SQLi, NoSQLi, OS)</a>
+        <a class="nav-link" href="#sec-client"><span class="nav-num">6</span>Tấn công Trình duyệt (XSS, CSRF)</a>
+        <a class="nav-link" href="#sec-logic"><span class="nav-num">7</span>Phân quyền, IDOR &amp; Race Condition</a>
+        <a class="nav-link" href="#sec-server"><span class="nav-num">8</span>SSRF, File Upload &amp; Chuỗi cung ứng</a>
+        <a class="nav-link" href="#sec-defense"><span class="nav-num">9</span>Headers, Code mẫu &amp; Giám sát</a>
+        <a class="nav-link" href="#sec-matrix"><span class="nav-num">10</span>Bảng tra cứu nhanh (32 kịch bản)</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn theme-toggle" style="flex:1;">🌙 Chế độ tối</button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <!-- Hero -->
+      <div class="hero">
+        <div class="hero-badges">
+          <span class="hero-badge">OWASP Top 10:2025</span>
+          <span class="hero-badge">Full-Stack Web Security</span>
+          <span class="hero-badge">JWT / Auth / DoS / Injection / Logic</span>
+        </div>
+        <h2>Toàn Tập Bảo Mật Trang Web: Mọi Kịch Bản Tấn Công &amp; Cơ Chế Phòng Thủ</h2>
+        <p>Tài liệu tổng hợp toàn diện các tình huống hacker hoặc kẻ xấu tấn công trang web — từ đánh sập hệ thống (DDoS, Slowloris, ReDoS), dò mật khẩu (Brute Force, Credential Stuffing), khai thác JWT/Token, đến Injection, XSS, CSRF, IDOR, Race Condition, SSRF và Upload mã độc — kèm giải pháp kỹ thuật thực chiến.</p>
+        <div class="stats-grid">
+          <div class="stat-card"><strong>10 Phần</strong><span>Từ Mạng → App → DB</span></div>
+          <div class="stat-card"><strong>32+</strong><span>Kịch bản tấn công thực tế</span></div>
+          <div class="stat-card"><strong>Defense</strong><span>Mô hình phòng thủ 6 lớp</span></div>
+          <div class="stat-card"><strong>Code mẫu</strong><span>So sánh Sai ❌ vs Đúng ✅</span></div>
+        </div>
+      </div>
+
+      <!-- SECTION 1: OVERVIEW -->
+      <section id="sec-overview">
+        <div class="section-header">
+          <span class="section-tag">PHẦN 1</span>
+          <h2>Tổng quan Bề mặt Tấn công &amp; Phòng thủ nhiều lớp (Defense in Depth)</h2>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <span class="badge b-critical">Confidentiality — Bí mật</span>
+            <h3 style="margin-top:6px;">Đánh cắp dữ liệu</h3>
+            <p style="font-size:13.4px;margin:0;">Hacker đọc trộm mật khẩu, token, dữ liệu người dùng, API key thông qua <strong>SQLi, NoSQLi, XSS, IDOR, SSRF, lộ file .env</strong> hoặc nghe lén HTTP.</p>
+          </div>
+          <div class="card">
+            <span class="badge b-high">Integrity — Toàn vẹn</span>
+            <h3 style="margin-top:6px;">Sửa đổi / Chiếm quyền</h3>
+            <p style="font-size:13.4px;margin:0;">Hacker giả mạo JWT, leo thang quyền Admin, thay đổi số dư/giá đơn hàng, chèn mã độc vào web qua <strong>CSRF, Mass Assignment, Race Condition, Upload Web Shell</strong>.</p>
+          </div>
+          <div class="card">
+            <span class="badge b-medium">Availability — Sẵn sàng</span>
+            <h3 style="margin-top:6px;">Làm sập trang web</h3>
+            <p style="font-size:13.4px;margin:0;">Hacker làm treo CPU, tràn RAM/ổ cứng, nghẽn băng thông hoặc sập Database bằng <strong>DDoS, HTTP Flood, Slowloris, ReDoS, Payload Bomb, Query thiếu giới hạn</strong>.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Mô hình Phòng thủ 6 lớp (Defense in Depth) — Không bao giờ chỉ dựa vào 1 chốt chặn</h3>
+          <div class="layers-stack">
+            <div class="layer-row"><span class="layer-name">Lớp 1: Edge / Mạng</span><span>CDN &amp; Cloud WAF (Cloudflare/AWS WAF), DDoS Mitigation (L3/L4/L7), TLS 1.3/HTTPS + HSTS, Firewall đóng mọi cổng không cần thiết.</span></div>
+            <div class="layer-row"><span class="layer-name">Lớp 2: Reverse Proxy</span><span>Nginx/Caddy giới hạn kích thước request (<code>client_max_body_size</code>), cấu hình Timeout chống Slowloris, Rate Limiting theo IP, gắn Security Headers.</span></div>
+            <div class="layer-row"><span class="layer-name">Lớp 3: Auth &amp; Access</span><span>Argon2id/bcrypt, Rate Limit + Lockout, MFA, JWT + Refresh Token Rotation (SHA-256 + Reuse Detection), RBAC &amp; kiểm tra Ownership (chống IDOR) ở server.</span></div>
+            <div class="layer-row"><span class="layer-name">Lớp 4: Input &amp; Logic</span><span>Validate schema nghiêm ngặt (Joi/Zod), Parameterized Query, chống Mass Assignment, Atomic Update/Lock chống Race Condition, xác thực file bằng Magic Bytes.</span></div>
+            <div class="layer-row"><span class="layer-name">Lớp 5: Trình duyệt (Client)</span><span>Content-Security-Policy (CSP), Output Escaping, HttpOnly + Secure + SameSite Cookie, CSRF Token, CORS Allowlist chặt chẽ.</span></div>
+            <div class="layer-row"><span class="layer-name">Lớp 6: DB, Infra &amp; Ops</span><span>DB nằm trong mạng private, quyền tối thiểu (Least Privilege), Secret Manager, cập nhật thư viện (SCA/CVE), Audit Log + Cảnh báo bất thường + Backup định kỳ.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: DOS / DDOS / AVAILABILITY -->
+      <section id="sec-dos">
+        <div class="section-header">
+          <span class="section-tag">PHẦN 2</span>
+          <h2>Các tình huống tấn công làm Sập Web (DoS, DDoS &amp; Cạn kiệt tài nguyên)</h2>
+        </div>
+
+        <div class="callout danger">
+          <strong>Bản chất của tấn công làm sập web:</strong>
+          Kẻ tấn công không cần tìm ra lỗi chiếm quyền Admin — chỉ cần dùng <em>chi phí rất nhỏ</em> phía client để buộc server tiêu tốn <em>tài nguyên cực lớn</em> (băng thông, kết nối TCP, CPU, RAM, ổ đĩa hoặc kết nối Database) khiến người dùng thật không thể truy cập.
+        </div>
+
+        <div class="atk-card open">
+          <div class="atk-header">
+            <div class="atk-title-wrap">
+              <span class="badge b-critical">Critical</span>
+              <span class="badge b-cyan">Layer 3 / Layer 4</span>
+              <span class="atk-title">1. DDoS tầng Mạng &amp; Giao vận (SYN Flood, UDP Flood, Amplification)</span>
+            </div>
+            <span class="atk-chevron">▼</span>
+          </div>
+          <div class="atk-body">
+            <div class="split-box">
+              <div class="box-attack">
+                <h4>Cách hacker đánh sập</h4>
+                • <strong>Volumetric (UDP/DNS/NTP Amplification):</strong> Dùng mạng máy tính ma (Botnet) bơm lưu lượng hàng chục–hàng trăm Gbps làm nghẽn hoàn toàn đường truyền mạng.<br>
+                • <strong>SYN Flood:</strong> Gửi hàng triệu gói TCP <code>SYN</code> giả mạo IP nguồn nhưng không bao giờ hoàn tất bắt tay <code>ACK</code>, làm tràn bảng kết nối bán mở của server.
+              </div>
+              <div class="box-defense">
+                <h4>Giải pháp &amp; Cơ chế phòng thủ</h4>
+                • <strong>Ẩn IP thật của Origin Server:</strong> Cho toàn bộ traffic đi qua CDN/WAF (Cloudflare, CloudFront, Akamai) có mạng Anycast hấp thụ DDoS.<br>
+                • Cấu hình Firewall chỉ cho phép IP của CDN/Load Balancer kết nối tới Origin.<br>
+                • Bật <code>SYN Cookies</code> trên hệ điều hành Linux (<code>net.ipv4.tcp_syncookies=1</code>).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="atk-card open">
+          <div class="atk-header">
+            <div class="atk-title-wrap">
+              <span class="badge b-critical">Critical</span>
+              <span class="badge b-cyan">Layer 7 (HTTP)</span>
+              <span class="atk-title">2. HTTP Flood (Spam Request vào các API nặng)</span>
+            </div>
+            <span class="atk-chevron">▼</span>
+          </div>
+          <div class="atk-body">
+            <div class="split-box">
+              <div class="box-attack">
+                <h4>Cách hacker đánh sập</h4>
+                Gửi hàng nghìn request HTTP hợp lệ mỗi giây nhắm đúng vào các route tốn CPU/DB nhất: <code>/search</code>, <code>/export-pdf</code>, <code>/login</code> (tốn CPU băm bcrypt), tải ảnh resize động, hoặc gọi API lấy danh sách với <code>?limit=999999</code>.
+              </div>
+              <div class="box-defense">
+                <h4>Giải pháp &amp; Cơ chế phòng thủ</h4>
+                • <strong>Rate Limiting đa tầng:</strong> Giới hạn số request/phút theo IP, theo UserID và theo từng endpoint (endpoint nặng/auth giới hạn chặt hơn API thường) lưu bằng Redis.<br>
+                • <strong>Caching (CDN + Redis):</strong> Cache kết quả tìm kiếm/trang tĩnh để tránh đánh thẳng vào DB.<br>
+                • <strong>Bắt buộc phân trang &amp; trần limit:</strong> Ép <code>limit = Math.min(req.query.limit || 20, 100)</code>.<br>
+                • Dùng Bot Management / JS Challenge / Turnstile (Cloudflare) khi lưu lượng tăng đột biến.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="atk-card">
+          <div class="atk-header">
+            <div class="atk-title-wrap">
+              <span class="badge b-high">High</span>
+              <span class="badge b-cyan">Slow HTTP</span>
+              <span class="atk-title">3. Slowloris / Slow Read / Slow POST (Tấn công "câu giờ" giữ kết nối)</span>
+            </div>
+            <span class="atk-chevron">▼</span>
+          </div>
+          <div class="atk-body">
+            <div class="split-box">
+              <div class="box-attack">
+                <h4>Cách hacker đánh sập</h4>
+                Chỉ cần <strong>1 máy tính cấu hình yếu</strong> mở hàng nghìn kết nối HTTP tới server, sau đó gửi từng byte header/body cực chậm (VD: 1 byte mỗi 10 giây) để giữ kết nối không bị đóng. Server hết sạch worker/socket và không thể phục vụ ai khác.
+              </div>
+              <div class="box-defense">
+                <h4>Giải pháp &amp; Cơ chế phòng thủ</h4>
+                • Đặt Reverse Proxy (Nginx/Cloudflare) phía trước Backend và cấu hình Timeout chặt: <code>client_header_timeout 10s</code>, <code>client_body_timeout 10s</code>, <code>keepalive_timeout 15s</code>.<br>
+                • Trong Node.js HTTP server, thiết lập <code>headersTimeout</code>, <code>requestTimeout</code>, <code>keepAliveTimeout</code>.<br>
+                • Giới hạn số kết nối đồng thời trên mỗi IP (<code>limit_conn</code> trong Nginx).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="atk-card">
+          <div class="atk-header">
+            <div class="atk-title-wrap">
+              <span class="badge b-high">High</span>
+              <span class="badge b-cyan">CPU Exhaustion</span>
+              <span class="atk-title">4. ReDoS (Regular Expression Denial of Service)</span>
+            </div>
+            <span class="atk-chevron">▼</span>
+          </div>
+          <div class="atk-body">
+            <div class="split-box">
+              <div class="box-attack">
+                <h4>Cách hacker đánh sập</h4>
+                Một số biểu thức chính quy (Regex) có nhóm lặp lồng nhau như <code>/^(a+)+$/</code> rơi vào trạng thái <em>Catastrophic Backtracking</em> (độ phức tạp hàm mũ $O(2^n)$). Chỉ cần gửi 1 chuỗi 40 ký tự vào ô email/tìm kiếm là <strong>treo cứng hoàn toàn Event Loop của Node.js</strong> (CPU 100%, toàn bộ web chết đứng!).
+              </div>
+              <div class="box-defense">
+                <h4>Giải pháp &amp; Cơ chế phòng thủ</h4>
+                • Giới hạn độ dài tối đa của mọi input trước khi đưa vào Regex (VD: email ≤ 254 ký tự).<br>
+                • Dùng thư viện validation uy tín (<code>validator.js</code>, <code>Joi</code>, <code>Zod</code>) thay vì tự viết Regex phức tạp.<br>
+                • Kiểm tra Regex bằng công cụ phân tích an toàn (<code>safe-regex</code>) hoặc dùng engine tuyến tính như <code>re2</code> (không backtracking).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="atk-card">
+          <div class="atk-header">
+            <div class="atk-title-wrap">
+              <span class="badge b-high">High</span>
+              <span class="badge b-cyan">RAM / Disk / DB</span>
+              <span class="atk-title">5. Payload Bomb, Decompression Bomb, GraphQL Depth &amp; DB Exhaustion</span>
+            </div>
+            <span class="atk-chevron">▼</span>
+          </div>
+          <div class="atk-body">
+            <div class="split-box">
+              <div class="box-attack">
+                <h4>Cách hacker đánh sập</h4>
+                • <strong>JSON / Body Bomb:</strong> Gửi request POST JSON nặng 500MB hoặc lồng 10.000 cấp → tràn RAM (OOM Crash).<br>
+                • <strong>Zip / Gzip / Image Pixel Bomb:</strong> File nén 1MB giải nén ra 10GB, hoặc ảnh PNG 50KB khai báo kích thước 65000×65000px làm nổ RAM thư viện xử lý ảnh.<br>
+                • <strong>GraphQL Nested Query:</strong> Truy vấn vòng tròn <code>user → friends → friends → ...</code> đánh sập DB.<br>
+                • <strong>Unindexed Search / Regex Query:</strong> Bắn tìm kiếm regex <code>$regex</code> không index vào bảng hàng triệu dòng làm nghẽn DB Connection Pool.
+              </div>
+              <div class="box-defense">
+                <h4>Giải pháp &amp; Cơ chế phòng thủ</h4>
+                • Giới hạn chặt kích thước body: <code>express.json({ limit: '100kb' })</code> và giới hạn dung lượng upload file (`multer` limits).<br>
+                • Kiểm tra kích thước sau giải nén / giới hạn độ phân giải ảnh (<code>sharp</code> limitInputPixels).<br>
+                • Với GraphQL: bật Query Depth Limiting, Query Complexity Cost và tắt Introspection ở production.<br>
+                • Database: đánh Index đầy đủ, đặt <code>maxTimeMS</code> (query timeout), tách tác vụ nặng (gửi mail, xuất báo cáo) sang <strong>Message Queue</strong> (BullMQ/RabbitMQ).
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: AUTHENTICATION & PASSWORD ATTACKS -->
+      <section id="sec-auth">
+        <div class="section-header">
+          <span class="section-tag">PHẦN 3</span>
+          <h2>Tấn công Xác thực, Dò Mật khẩu &amp; Chiếm Tài khoản</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>3.1. Phân biệt 3 kiểu tấn công Dò mật khẩu</h3>
+            <div class="table-wrap" style="margin:6px 0 0;">
+              <table>
+                <thead>
+                  <tr><th>Kiểu tấn công</th><th>Cơ chế hacker dùng</th><th>Điểm nguy hiểm</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Brute Force &amp; Dictionary</strong></td>
+                    <td>Thử hàng nghìn–hàng triệu mật khẩu vào <strong>1 tài khoản</strong> mục tiêu.</td>
+                    <td>Dễ đoán nếu user đặt mật khẩu ngắn/dễ nhớ và server không giới hạn lần thử.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Credential Stuffing</strong></td>
+                    <td>Lấy cặp <code>email:password</code> bị rò rỉ từ web khác thử đăng nhập tự động vào web của bạn.</td>
+                    <td><strong>Chiếm đa số vụ hack tài khoản thực tế</strong> vì người dùng hay dùng chung 1 mật khẩu nhiều nơi.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Password Spraying</strong></td>
+                    <td>Thử 1–2 mật khẩu phổ biến (<code>123456</code>, <code>Admin@123</code>) trên <strong>hàng nghìn tài khoản</strong> khác nhau.</td>
+                    <td>Lách được cơ chế khóa tài khoản (vì mỗi account chỉ sai 1 lần!).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>3.2. Các lỗ hổng Xác thực hay bị bỏ sót</h3>
+            <ul class="clean-list" style="font-size:13.6px;">
+              <li><strong>User Enumeration (Dò tài khoản tồn tại):</strong> Trả về <code>"Email không tồn tại"</code> khi sai email và <code>"Sai mật khẩu"</code> khi đúng email, hoặc thời gian phản hồi khác biệt rõ rệt (Timing Attack) giúp hacker thu thập danh sách email khách hàng.</li>
+              <li><strong>Dò mã OTP / Reset Password:</strong> Mã OTP 6 số chỉ có 1 triệu tổ hợp — không có Rate Limit hacker dò ra trong vài phút. Hoặc link quên mật khẩu không hết hạn, không bị hủy sau 1 lần dùng.</li>
+              <li><strong>Host Header Injection khi Reset Password:</strong> Backend tạo link reset bằng <code>https://${req.headers.host}/reset?token=...</code> → Hacker sửa header <code>Host: evil.com</code> để lừa nạn nhân gửi token reset về server của hacker!</li>
+              <li><strong>Session Fixation:</strong> Không cấp Session ID / Token mới sau khi đăng nhập thành công.</li>
+              <li><strong>Lưu mật khẩu yếu:</strong> Lưu plaintext hoặc băm bằng MD5/SHA-1/SHA-256 trần (không salt, tính quá nhanh nên bị brute-force bằng GPU hàng tỷ hash/giây nếu lộ DB).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>3.3. Bộ giải pháp phòng thủ Xác thực chuẩn Production</h3>
+          <div class="grid-3">
+            <div class="part-box">
+              <h4>1. Băm mật khẩu chậm (Slow Hashing)</h4>
+              <p style="font-size:13.2px;">Bắt buộc dùng <strong>Argon2id</strong> (ưu tiên số 1 theo OWASP) hoặc <strong>bcrypt</strong> (cost 10–12) / <strong>scrypt</strong>. Tự động sinh Salt ngẫu nhiên cho từng mật khẩu, chống Rainbow Table và làm chậm tấn công GPU.</p>
+            </div>
+            <div class="part-box">
+              <h4>2. Chặn dò mật khẩu đa lớp</h4>
+              <p style="font-size:13.2px;">Kết hợp: <strong>Rate Limit theo IP</strong> (chặn Password Spraying) + <strong>Rate Limit/Khóa tạm theo Account</strong> (Exponential Backoff: 1m → 5m → 15m) + <strong>CAPTCHA/Turnstile</strong> sau 3–5 lần sai.</p>
+            </div>
+            <div class="part-box">
+              <h4>3. Chính sách Mật khẩu &amp; MFA</h4>
+              <p style="font-size:13.2px;">Tối thiểu 8–12 ký tự (ưu tiên độ dài), kiểm tra mật khẩu có nằm trong danh sách từng bị lộ (<em>Have I Been Pwned</em>). Bắt buộc <strong>MFA/2FA</strong> (TOTP Authenticator / Passkeys-WebAuthn) cho tài khoản Admin và giao dịch nhạy cảm.</p>
+            </div>
+            <div class="part-box">
+              <h4>4. Chống User Enumeration</h4>
+              <p style="font-size:13.2px;">Luôn trả về 1 thông báo chung: <code>"Tên đăng nhập hoặc mật khẩu không đúng"</code> (và ở trang Quên mật khẩu: <code>"Nếu email tồn tại, hướng dẫn đã được gửi"</code>). Chạy dummy bcrypt compare khi user không tồn tại để cân bằng thời gian phản hồi.</p>
+            </div>
+            <div class="part-box">
+              <h4>5. Bảo mật Quên mật khẩu &amp; OTP</h4>
+              <p style="font-size:13.2px;">Token reset tạo bằng <code>crypto.randomBytes(32)</code>, lưu bản băm SHA-256 trong DB, hết hạn sau 10–15 phút, hủy ngay sau khi dùng. Domain trong email lấy từ biến môi trường (<code>APP_URL</code>), <strong>không lấy từ <code>req.headers.host</code></strong>. OTP giới hạn tối đa 5 lần nhập sai.</p>
+            </div>
+            <div class="part-box">
+              <h4>6. Vô hiệu hóa phiên khi đổi mật khẩu</h4>
+              <p style="font-size:13.2px;">Ngay khi user đổi hoặc reset mật khẩu, lập tức <strong>thu hồi toàn bộ Session &amp; Refresh Token</strong> cũ trên mọi thiết bị khác để đá văng kẻ tấn công nếu chúng đang đăng nhập sẵn.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: JWT, ACCESS & REFRESH TOKEN -->
+      <section id="sec-jwt">
+        <div class="section-header">
+          <span class="section-tag">PHẦN 4</span>
+          <h2>Toàn tập Bảo mật JWT, Access Token &amp; Refresh Token</h2>
+        </div>
+
+        <div class="card">
+          <h3>4.1. Bản chất mật mã &amp; Phân vai Access vs Refresh Token</h3>
+          <div class="jwt-visual">
+            <span class="jwt-h">eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImtleS0yMDI2In0</span><span class="jwt-dot">.</span><span class="jwt-p">eyJzdWIiOiJ1c3JfMTIzIiwiaXNzIjoiYXV0aC5hcHAuY29tIiwiYXVkIjoiYXBpLmFwcC5jb20iLCJleHAiOjE3OTgzMDAwMDAsImp0aSI6IjlmOGMtNGExZCJ9</span><span class="jwt-dot">.</span><span class="jwt-s">MEUCIQDg7...ChữKýToànVẹn...9xK2</span>
+          </div>
+          <div class="grid-2">
+            <div class="part-box">
+              <h4>Cấu trúc &amp; Quy tắc vàng</h4>
+              <ul class="clean-list" style="font-size:13.3px;">
+                <li>JWT thông thường là <strong>JWS</strong>: Header &amp; Payload chỉ mã hóa <strong>Base64URL</strong> (ai cũng đọc được), chữ ký chỉ bảo đảm <strong>không bị sửa đổi</strong>. <strong>Không bao giờ nhét mật khẩu/CCCD/PII nhạy cảm vào payload.</strong> (Muốn giấu nội dung phải dùng JWE).</li>
+                <li><strong>Bắt buộc verify Claims:</strong> <code>exp</code> (hết hạn), <code>iss</code> (nguồn cấp), <code>aud</code> (dịch vụ đích), <code>typ</code> (phân biệt access/refresh). Dùng <code>sub</code> (ID bất biến), <code>jti</code> (ID token duy nhất), <code>sid</code> (Session ID).</li>
+                <li><strong>Thuật toán ký:</strong> Monolith dùng <code>HS256</code> (secret ngẫu nhiên ≥ 256-bit); Microservices/OIDC dùng bất đối xứng <code>ES256</code> / <code>EdDSA</code> / <code>RS256</code> phân phối Public Key qua <strong>JWKS</strong>.</li>
+              </ul>
+            </div>
+            <div class="part-box">
+              <h4>So sánh Access Token vs Refresh Token</h4>
+              <ul class="clean-list" style="font-size:13.3px;">
+                <li><strong>Access Token:</strong> Dùng gọi API bảo vệ, thời hạn <strong>rất ngắn (5–15 phút)</strong>, lưu trong <strong>In-Memory (RAM)</strong> trên SPA, gửi qua <code>Authorization: Bearer</code>.</li>
+                <li><strong>Refresh Token:</strong> Chỉ dùng xin cấp Access Token mới, thời hạn dài (7–30 ngày), <strong>stateful (lưu bản băm SHA-256 trong DB)</strong>, lưu trong <strong>HttpOnly Cookie</strong> (<code>Secure; SameSite=Lax; Path=/api/auth</code>) để JS/XSS không đọc được.</li>
+                <li><strong>Secret tách biệt:</strong> Tuyệt đối dùng 2 khóa ký hoàn toàn khác nhau cho Access Token và Refresh Token.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>4.2. Tổng hợp các Lỗ hổng đặc thù của JWT/Token &amp; Cách xử lý</h3>
+          <div class="table-wrap" style="margin:6px 0 0;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:22%;">Lỗ hổng</th>
+                  <th style="width:39%;">Cơ chế tấn công</th>
+                  <th style="width:39%;">Cách khắc phục triệt để</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. <code>alg: "none"</code> &amp; <code>jwt.decode()</code></strong></td>
+                  <td>Đổi header thành <code>alg: "none"</code>, xóa chữ ký; hoặc lợi dụng backend gọi nhầm <code>decode()</code> không kiểm chữ ký để giả mạo quyền Admin.</td>
+                  <td>Luôn gọi <code>jwt.verify()</code> và khai báo cứng danh sách thuật toán cho phép (<code>algorithms: ['ES256']</code>).</td>
+                </tr>
+                <tr>
+                  <td><strong>2. Algorithm Confusion (<code>RS256</code> → <code>HS256</code>)</strong></td>
+                  <td>Lấy Public Key RSA công khai, đổi header thành <code>HS256</code> rồi dùng chính Public Key làm secret HMAC để ký token giả.</td>
+                  <td>Ép cứng 1 thuật toán duy nhất trong <code>verify()</code>, không bao giờ trộn lẫn khóa đối xứng và bất đối xứng.</td>
+                </tr>
+                <tr>
+                  <td><strong>3. Weak HMAC Secret</strong></td>
+                  <td>Lấy 1 JWT bất kỳ rồi brute-force secret <strong>offline</strong> bằng GPU (<code>hashcat</code>) với tốc độ hàng tỷ lần/giây, bỏ qua mọi Rate Limit.</td>
+                  <td>Secret tạo bằng CSPRNG dài ≥ 256-bit (<code>openssl rand -hex 64</code>), tách riêng theo môi trường và loại token.</td>
+                </tr>
+                <tr>
+                  <td><strong>4. Header Injection (<code>jku</code>, <code>jwk</code>, <code>x5u</code>, <code>kid</code>)</strong></td>
+                  <td>Trỏ <code>jku</code> về server hacker (gây SSRF + tin khóa giả); nhúng khóa giả vào <code>jwk</code>; hoặc tiêm <code>kid: "../../dev/null"</code> / SQLi để ép secret rỗng.</td>
+                  <td>Bỏ qua hoàn toàn <code>jku</code>/<code>jwk</code>/<code>x5u</code>/<code>x5c</code> từ token; pin cứng URL JWKS ở config server; validate <code>kid</code> bằng Map tĩnh / Regex whitelist.</td>
+                </tr>
+                <tr>
+                  <td><strong>5. Lộ Token qua XSS / URL / Storage</strong></td>
+                  <td>Lưu token trong <code>localStorage</code> bị XSS đọc trộm; hoặc gửi token trên URL query (<code>?token=</code>) bị lộ qua log server, lịch sử trình duyệt, header <code>Referer</code>.</td>
+                  <td>Refresh Token để trong <strong>HttpOnly Cookie</strong>; Access Token để trong <strong>RAM</strong> (hoặc dùng <strong>BFF</strong>). Không bao giờ truyền token qua URL; thêm <code>Cache-Control: no-store</code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>6. Token Substitution</strong></td>
+                  <td>Dùng Refresh Token (30 ngày) hoặc token của Service A đem gọi thẳng API của Service B.</td>
+                  <td>Tách riêng secret/keypair; bắt buộc kiểm tra claim <code>iss</code>, <code>aud</code> và phân loại <code>typ</code> (<code>access</code> vs <code>refresh</code>).</td>
+                </tr>
+                <tr>
+                  <td><strong>7. Phiên "Zombie" (Không thu hồi được)</strong></td>
+                  <td>User đã logout, bị khóa tài khoản hoặc bị hạ quyền nhưng Access Token cũ vẫn xài được tới lúc hết hạn.</td>
+                  <td>TTL ngắn (5–15p) kết hợp 1 trong 3 cách: <strong>Redis Denylist theo <code>jti</code></strong>, kiểm tra <strong>Active Session (<code>sid</code>)</strong>, hoặc tăng <strong><code>tokenVersion</code></strong>.</td>
+                </tr>
+                <tr>
+                  <td><strong>8. Refresh Token Replay &amp; DB Leak</strong></td>
+                  <td>Lưu Refresh Token plaintext trong DB (lộ DB là mất hết phiên), hoặc hacker đánh cắp token dùng song song với nạn nhân mà hệ thống không biết.</td>
+                  <td>Lưu bản băm <strong>SHA-256</strong> trong DB + <strong>Refresh Token Rotation (RTR)</strong> (dùng 1 lần) + <strong>Automatic Reuse Detection</strong> (phát hiện dùng lại token cũ → thu hồi ngay toàn bộ phiên).</td>
+                </tr>
+                <tr>
+                  <td><strong>9. Race Condition (Bão 401 Refresh)</strong></td>
+                  <td>Trang gọi 5 API song song khi AT hết hạn → 5 request cùng gọi <code>/refresh</code> với cùng 1 RT → 4 request sau bị kích hoạt Reuse Detection, đá văng user thật!</td>
+                  <td>Frontend dùng 1 biến <code>refreshPromise</code> duy nhất (Single-Flight) gom mọi lỗi 401 chờ chung 1 lần refresh. Backend update hash atomic bằng <code>findOneAndUpdate</code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>10. Token Sidejacking</strong></td>
+                  <td>Copy Bearer Token từ máy nạn nhân sang Postman/máy khác để giả mạo vì mặc định ai cầm Bearer Token cũng có quyền.</td>
+                  <td>Dùng <strong>OWASP Token Fingerprint Cookie</strong> (hash chuỗi ngẫu nhiên vào JWT + gửi bản gốc qua HttpOnly Cookie) hoặc chuẩn <strong>DPoP (RFC 9449)</strong> / <strong>mTLS</strong> ràng buộc token vào khóa thiết bị.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>4.3. Luồng vận hành chuẩn: Refresh Token Rotation + Reuse Detection &amp; Kiến trúc BFF</h3>
+          <div class="tabs" id="jwtTabs">
+            <button class="tab-btn active" data-tab="t-rtr">Luồng RTR chuẩn (SPA + API)</button>
+            <button class="tab-btn" data-tab="t-storage">So sánh 4 Chiến lược lưu trữ</button>
+            <button class="tab-btn" data-tab="t-advanced">BFF, DPoP &amp; JWKS Key Rotation</button>
+          </div>
+
+          <div class="tab-pane active" id="t-rtr">
+            <div class="flow-steps">
+              <div class="flow-step"><div class="flow-num">1</div><div><h4>Login</h4><p>Xác thực mật khẩu → Tạo Session với <code>sessionId</code> → Ký <strong>AT₁ (15p)</strong> &amp; <strong>RT₁ (7–30 ngày, có UUID <code>jti</code>)</strong> → Lưu <code>SHA256(RT₁)</code> vào DB → Trả <code>AT₁</code> qua JSON (lưu RAM), đặt <code>RT₁</code> vào Cookie (<code>HttpOnly; Secure; SameSite=Lax; Path=/api/auth</code>).</p></div></div>
+              <div class="flow-step"><div class="flow-num">2</div><div><h4>Refresh &amp; Rotate</h4><p>Khi <code>AT₁</code> hết hạn hoặc F5 trang, Frontend gọi <code>/api/auth/refresh</code> (<code>withCredentials: true</code>). Server kiểm tra chữ ký <code>RT₁</code>, so sánh constant-time <code>SHA256(RT₁) === session.refreshTokenHash</code> → Sinh cặp mới <strong>AT₂ + RT₂</strong> → Ghi đè hash mới trong DB &amp; ghi đè Cookie thành <code>RT₂</code>.</p></div></div>
+              <div class="flow-step alert"><div class="flow-num">!</div><div><h4>Reuse Detection (Khi có kẻ trộm)</h4><p>Nếu <code>RT₁</code> cũ bị mang ra gọi lại (hash không khớp với hash mới nhất trong Session) → Khẳng định token đã bị đánh cắp → <strong>Xóa ngay toàn bộ Session / Token Family</strong>, xóa Cookie, ghi Audit Log cảnh báo → Buộc đăng nhập lại để bảo vệ tài khoản.</p></div></div>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="t-storage">
+            <div class="table-wrap" style="margin:0;">
+              <table>
+                <thead><tr><th>Vị trí lưu</th><th>Chống XSS trộm token</th><th>Chống CSRF mặc định</th><th>Đánh giá khuyến nghị</th></tr></thead>
+                <tbody>
+                  <tr><td><code>localStorage</code> / <code>sessionStorage</code></td><td><span class="badge b-critical">Kém</span> (JS đọc tự do)</td><td><span class="badge b-safe">Tốt</span></td><td><strong>Không lưu Refresh Token.</strong> Dễ mất sạch nếu dính XSS hoặc gói npm nhiễm độc.</td></tr>
+                  <tr><td><strong>In-Memory (Biến JS / RAM)</strong></td><td><span class="badge b-high">Khá tốt</span></td><td><span class="badge b-safe">Tốt</span></td><td><strong>Chuẩn cho Access Token</strong> (F5 sẽ tự gọi silent refresh bằng cookie).</td></tr>
+                  <tr><td><strong>HttpOnly Cookie</strong></td><td><span class="badge b-safe">Rất tốt</span></td><td><span class="badge b-high">Cần SameSite + CSRF</span></td><td><strong>Chuẩn cho Refresh Token</strong> (nhớ giới hạn <code>Path=/api/auth</code> và tiền tố <code>__Host-</code>).</td></tr>
+                  <tr><td><strong>BFF (Backend-for-Frontend)</strong></td><td><span class="badge b-safe">Tối đa</span></td><td><span class="badge b-high">Cần SameSite + CSRF</span></td><td><strong>Tiêu chuẩn vàng</strong> (Fintech/Enterprise): Token giữ hoàn toàn trên server BFF, trình duyệt chỉ giữ Session Cookie.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="t-advanced">
+            <div class="grid-3">
+              <div class="part-box">
+                <h4>BFF Pattern</h4>
+                <p style="font-size:13.2px;">Một server trung gian đứng giữa SPA và API. Trình duyệt không bao giờ thấy JWT; BFF giữ token trong Redis và tự gắn <code>Authorization: Bearer</code> khi proxy request.</p>
+              </div>
+              <div class="part-box">
+                <h4>DPoP (RFC 9449)</h4>
+                <p style="font-size:13.2px;">Client tạo cặp khóa không thể xuất (WebCrypto non-extractable). Token gắn dấu vân tay Public Key (<code>cnf.jkt</code>); mỗi API call phải ký proof bằng Private Key → Trộm token cũng vô dụng.</p>
+              </div>
+              <div class="part-box">
+                <h4>JWKS Key Rotation</h4>
+                <p style="font-size:13.2px;">Khi đổi cặp khóa bất đối xứng, giữ song song <code>kid</code> cũ và mới trên <code>/.well-known/jwks.json</code>, ký mới bằng khóa mới, chờ token cũ hết hạn hoàn toàn rồi mới xóa khóa cũ (zero-downtime).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5: INJECTION ATTACKS -->
+      <section id="sec-injection">
+        <div class="section-header">
+          <span class="section-tag">PHẦN 5</span>
+          <h2>Tấn công Tiêm mã độc (Injection Attacks)</h2>
+        </div>
+
+        <div class="callout">
+          <strong>Nguyên lý chung của mọi lỗi Injection:</strong>
+          Xảy ra khi dữ liệu chưa tin cậy từ người dùng bị <em>nối trực tiếp</em> vào câu lệnh (SQL, NoSQL, OS Shell, Template, XML) khiến trình thông dịch hiểu nhầm <strong>dữ liệu</strong> là <strong>lệnh thực thi</strong>.
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>5.1. SQL Injection (SQLi)</h3>
+            <p style="font-size:13.4px;"><strong>Cách tấn công:</strong> Nối chuỗi như <code>"SELECT * FROM users WHERE email = '" + email + "'"</code>. Hacker nhập <code>' OR '1'='1' --</code> để vượt qua đăng nhập, dùng <code>UNION SELECT</code> hút sạch DB, hoặc dùng Blind/Time-based (<code>SLEEP(5)</code>) dò từng ký tự.</p>
+            <div class="box-defense" style="margin-top:8px;">
+              <h4>Cách phòng thủ</h4>
+              • <strong>100% dùng Parameterized Queries / Prepared Statements</strong> (<code>WHERE email = ?</code> hoặc <code>$1</code>) hoặc ORM (Prisma, Sequelize, TypeORM) đúng cách (không nội suy chuỗi vào raw query).<br>
+              • Áp dụng quyền tối thiểu cho tài khoản DB của ứng dụng (không cấp quyền <code>DROP</code>, <code>FILE</code>, <code>SUPER</code>).
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>5.2. NoSQL Injection (MongoDB / Mongoose)</h3>
+            <p style="font-size:13.4px;"><strong>Cách tấn công:</strong> API nhận JSON <code>{"username": {"$ne": null}, "password": {"$ne": null}}</code> rồi truyền thẳng vào <code>User.findOne({ username: req.body.username, password: ... })</code> → Truy vấn luôn đúng và đăng nhập thành công không cần mật khẩu! Hoặc tiêm <code>$where</code> chạy JavaScript trên DB.</p>
+            <div class="box-defense" style="margin-top:8px;">
+              <h4>Cách phòng thủ</h4>
+              • <strong>Validate kiểu dữ liệu chặt (Joi/Zod):</strong> Ép cứng <code>username</code>, <code>password</code> phải là <code>string</code> — từ chối ngay nếu nhận được object!<br>
+              • Lọc bỏ các khóa bắt đầu bằng <code>$</code> hoặc chứa dấu <code>.</code> (VD: <code>express-mongo-sanitize</code>).<br>
+              • Tuyệt đối tránh dùng toán tử <code>$where</code> và bật <code>sanitizeFilter</code> trong Mongoose.
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>5.3. OS Command Injection</h3>
+            <p style="font-size:13.4px;"><strong>Cách tấn công:</strong> Tính năng ping IP, chuyển đổi PDF/FFmpeg gọi <code>exec("ping -c 1 " + userInput)</code>. Hacker nhập <code>8.8.8.8; rm -rf /</code> hoặc <code>8.8.8.8 && cat /etc/passwd</code> để chiếm toàn quyền máy chủ (RCE — Remote Code Execution).</p>
+            <div class="box-defense" style="margin-top:8px;">
+              <h4>Cách phòng thủ</h4>
+              • Tránh gọi lệnh hệ điều hành; ưu tiên dùng thư viện native của ngôn ngữ.<br>
+              • Nếu bắt buộc, dùng <code>execFile()</code> / <code>spawn(..., { shell: false })</code> truyền mảng tham số tách biệt, kết hợp kiểm tra whitelist định dạng đầu vào cực chặt.
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>5.4. SSTI, XXE &amp; Log Injection</h3>
+            <ul class="clean-list" style="font-size:13.4px;">
+              <li><strong>SSTI (Server-Side Template Injection):</strong> Đưa input trực tiếp vào chuỗi template (Jinja2, EJS, Pug, Handlebars) cho phép hacker chèn <code>{{7*7}}</code> rồi leo thang chạy mã trên server (RCE). → <em>Phòng thủ:</em> Chỉ truyền input qua biến tham số (data context), bật chế độ sandbox/logic-less template.</li>
+              <li><strong>XXE (XML External Entity):</strong> Parser XML xử lý khai báo <code>&lt;!ENTITY&gt;</code> đọc file hệ thống (<code>file:///etc/passwd</code>) hoặc gây Billion Laughs DoS. → <em>Phòng thủ:</em> Tắt DTD và External Entities trong XML parser, ưu tiên dùng JSON.</li>
+              <li><strong>Log Injection (CRLF):</strong> Chèn ký tự xuống dòng <code>\r\n</code> vào log để làm giả bản ghi kiểm toán. → <em>Phòng thủ:</em> Dùng Structured Logging (JSON format như Pino/Winston).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 6: CLIENT-SIDE ATTACKS -->
+      <section id="sec-client">
+        <div class="section-header">
+          <span class="section-tag">PHẦN 6</span>
+          <h2>Tấn công phía Trình duyệt (XSS, CSRF, Clickjacking, CORS &amp; Prototype Pollution)</h2>
+        </div>
+
+        <div class="atk-card open">
+          <div class="atk-header">
+            <div class="atk-title-wrap">
+              <span class="badge b-critical">Critical</span>
+              <span class="badge b-cat">Client-Side</span>
+              <span class="atk-title">1. XSS — Cross-Site Scripting (Stored, Reflected, DOM-based)</span>
+            </div>
+            <span class="atk-chevron">▼</span>
+          </div>
+          <div class="atk-body">
+            <div class="split-box">
+              <div class="box-attack">
+                <h4>Cách tấn công</h4>
+                • <strong>Stored XSS:</strong> Chèn <code>&lt;script&gt;...&lt;/script&gt;</code> vào bình luận, tên sản phẩm, hồ sơ; mã độc lưu trong DB và chạy trên trình duyệt mọi nạn nhân xem trang (kể cả Admin!).<br>
+                • <strong>Reflected XSS:</strong> Nhúng mã độc vào link tìm kiếm/lỗi và lừa nạn nhân bấm vào.<br>
+                • <strong>DOM XSS:</strong> JavaScript frontend lấy dữ liệu từ URL/Hash rồi đổ thẳng vào <code>innerHTML</code>, <code>document.write</code>, <code>eval()</code>.
+              </div>
+              <div class="box-defense">
+                <h4>Cách khắc phục</h4>
+                • <strong>Context-aware Output Encoding:</strong> Dùng cơ chế tự động escape mặc định của framework (Vue <code>{{ }}</code>, React JSX). Tránh tuyệt đối <code>v-html</code>, <code>dangerouslySetInnerHTML</code>, <code>innerHTML</code> (nếu bắt buộc render HTML giàu định dạng, phải lọc qua <strong>DOMPurify</strong>).<br>
+                • <strong>Content-Security-Policy (CSP):</strong> Chặn chạy inline script (<code>script-src 'self' 'nonce-...'</code>) và chặn gửi dữ liệu ra domain lạ.<br>
+                • Bật <code>HttpOnly</code> cho Cookie quan trọng để giảm thiểu thiệt hại nếu lỡ dính XSS.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="atk-card open">
+          <div class="atk-header">
+            <div class="atk-title-wrap">
+              <span class="badge b-high">High</span>
+              <span class="badge b-cat">Client-Side</span>
+              <span class="atk-title">2. CSRF — Cross-Site Request Forgery</span>
+            </div>
+            <span class="atk-chevron">▼</span>
+          </div>
+          <div class="atk-body">
+            <div class="split-box">
+              <div class="box-attack">
+                <h4>Cách tấn công</h4>
+                Nạn nhân đang đăng nhập web ngân hàng/quản trị (xác thực bằng Cookie). Khi nạn nhân mở 1 trang web độc hại ở tab khác, trang đó âm thầm gửi form POST tới <code>https://yourapp.com/api/change-email</code> — trình duyệt <strong>tự động đính kèm Cookie</strong> nên server tưởng là nạn nhân thao tác thật!
+              </div>
+              <div class="box-defense">
+                <h4>Cách khắc phục</h4>
+                • Gắn <code>SameSite=Lax</code> (hoặc <code>Strict</code>) cho Cookie.<br>
+                • Áp dụng <strong>CSRF Token</strong> (Synchronizer Token hoặc Signed Double Submit Cookie gửi kèm header <code>X-CSRF-Token</code>).<br>
+                • Không dùng phương thức <code>GET</code> cho các hành động thay đổi trạng thái (xóa, cập nhật, chuyển tiền).<br>
+                • Kiểm tra header <code>Origin</code>/<code>Referer</code> trên server + yêu cầu custom header kích hoạt CORS Preflight.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>3. Clickjacking &amp; Open Redirect</h3>
+            <ul class="clean-list" style="font-size:13.4px;">
+              <li><strong>Clickjacking:</strong> Hacker nhúng trang web của bạn vào một <code>&lt;iframe&gt;</code> trong suốt đè lên nút "Nhận thưởng" để lừa người dùng bấm nhầm vào nút "Xóa tài khoản" / "Cấp quyền".<br>→ <em>Khắc phục:</em> Gửi header <code>Content-Security-Policy: frame-ancestors 'none'</code> và <code>X-Frame-Options: DENY</code>.</li>
+              <li><strong>Open Redirect:</strong> Link như <code>/login?redirect=https://evil-phishing.com</code> sau khi đăng nhập xong chuyển hướng người dùng sang web giả mạo để đánh cắp thông tin.<br>→ <em>Khắc phục:</em> Chỉ cho phép đường dẫn tương đối nội bộ bắt đầu bằng 1 dấu <code>/</code> (chặn <code>//evil.com</code>) hoặc đối chiếu danh sách route/domain hợp lệ (như <code>router.resolve</code>).</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h3>4. CORS Misconfiguration &amp; Prototype Pollution</h3>
+            <ul class="clean-list" style="font-size:13.4px;">
+              <li><strong>CORS sai cấu hình:</strong> Phản chiếu mù quáng mọi <code>req.headers.origin</code> vào <code>Access-Control-Allow-Origin</code> kèm <code>Access-Control-Allow-Credentials: true</code> → Mọi trang web lạ đều đọc trộm được API riêng tư của nạn nhân!<br>→ <em>Khắc phục:</em> Đối chiếu khớp chính xác theo mảng <strong>Allowlist cố định</strong>; tuyệt đối không dùng Regex lỏng lẻo (VD: <code>myapp.com</code> sẽ khớp cả <code>evilmyapp.com</code>).</li>
+              <li><strong>Prototype Pollution (JS/Node.js):</strong> Hacker gửi JSON chứa <code>{"__proto__": {"isAdmin": true}}</code> vào các hàm merge/clone đệ quy tự viết → làm ô nhiễm toàn bộ Object trong bộ nhớ server!<br>→ <em>Khắc phục:</em> Chặn các key <code>__proto__</code>, <code>constructor</code>, <code>prototype</code>; dùng <code>Object.create(null)</code> / <code>Map</code>; cập nhật thư viện <code>lodash</code>/<code>qs</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 7: BROKEN ACCESS CONTROL & BUSINESS LOGIC -->
+      <section id="sec-logic">
+        <div class="section-header">
+          <span class="section-tag">PHẦN 7</span>
+          <h2>Lỗ hổng Phân quyền (Broken Access Control) &amp; Logic Nghiệp vụ</h2>
+        </div>
+
+        <div class="callout warning">
+          <strong>OWASP #1 — Broken Access Control:</strong>
+          Các công cụ quét tự động rất khó phát hiện nhóm lỗ hổng này vì cú pháp HTTP hoàn toàn "hợp lệ". <strong>Ẩn nút trên giao diện Frontend KHÔNG PHẢI là bảo mật</strong> — mọi kiểm tra quyền phải thực thi ở Backend trên từng request!
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>7.1. IDOR / BOLA (Truy cập chéo dữ liệu người khác)</h3>
+            <p style="font-size:13.4px;"><strong>Tình huống:</strong> User A có đơn hàng <code>/api/orders/105</code>. User A đổi thành <code>/api/orders/104</code> (hoặc đổi <code>userId</code> trong body) và xem/hủy được đơn của User B vì Backend chỉ kiểm tra "đã đăng nhập chưa" mà quên kiểm tra "đơn này có thuộc về User A không".</p>
+            <div class="box-defense">
+              <h4>Cách phòng thủ</h4>
+              • Luôn lọc kèm điều kiện chủ sở hữu trong query: <code>Order.findOne({ _id: orderId, userId: req.user.id })</code> (trừ khi user có quyền Admin rõ ràng).<br>
+              • Dùng ID ngẫu nhiên khó đoán (UUIDv4 / ObjectId) thay vì số tự tăng (<code>1, 2, 3</code>) để giảm rủi ro vét cạn (nhưng <strong>vẫn bắt buộc check ownership</strong>!).
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>7.2. BFLA &amp; Leo thang đặc quyền (Privilege Escalation)</h3>
+            <p style="font-size:13.4px;"><strong>Tình huống:</strong> Frontend ẩn menu "Quản trị" đối với User thường, nhưng User dùng Postman gọi thẳng <code>DELETE /api/users/123</code> hoặc <code>PUT /api/roles/assign</code> và thành công do route thiếu middleware kiểm tra quyền.</p>
+            <div class="box-defense">
+              <h4>Cách phòng thủ</h4>
+              • Áp dụng nguyên tắc <strong>Deny by Default</strong> (mặc định từ chối, chỉ cho phép khi có quyền tường minh).<br>
+              • Mọi endpoint quản trị/nhạy cảm phải đi qua chuỗi middleware: <code>authenticate</code> → <code>authorize('USER_DELETE')</code> → <code>validate</code>.<br>
+              • Đọc quyền từ dữ liệu tin cậy phía server (hoặc token đã verify + kiểm tra session).
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>7.3. Mass Assignment (Gán trường trái phép)</h3>
+            <p style="font-size:13.4px;"><strong>Tình huống:</strong> Form cập nhật hồ sơ chỉ có <code>name</code> và <code>avatar</code>, nhưng Backend viết <code>User.findByIdAndUpdate(id, req.body)</code>. Hacker chèn thêm <code>"role": "admin"</code>, <code>"balance": 9999999</code> hoặc <code>"isActive": true</code> vào JSON request!</p>
+            <div class="box-defense">
+              <h4>Cách phòng thủ</h4>
+              • <strong>Whitelist tường minh từng trường được phép nhận</strong> (DTO / Joi / Zod với tùy chọn từ chối hoặc strip các field lạ: <code>stripUnknown: true</code>).<br>
+              • Chỉ gán thủ công đúng các trường cho phép (<code>const { fullName, phone } = req.body</code>).
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>7.4. Race Condition (TOCTOU) &amp; Giả mạo Giá/Thanh toán</h3>
+            <p style="font-size:13.4px;"><strong>Tình huống:</strong><br>
+            • <strong>Race Condition:</strong> Tài khoản còn 100k. Hacker bắn 10 request rút 100k trong cùng 1 mili-giây → Cả 10 request cùng đọc thấy số dư 100k trước khi kịp trừ → Rút thành công 1 triệu (hoặc dùng 1 mã giảm giá 10 lần)!<br>
+            • <strong>Parameter Tampering:</strong> Sửa <code>price: 1000</code> hoặc <code>quantity: -5</code> trong giỏ hàng gửi lên server.</p>
+            <div class="box-defense">
+              <h4>Cách phòng thủ</h4>
+              • <strong>Atomic Update / DB Lock:</strong> Gộp kiểm tra và cập nhật thành 1 lệnh nguyên tử duy nhất (<code>findOneAndUpdate({ _id, balance: { $gte: amount } }, { $inc: { balance: -amount } })</code>) hoặc dùng SQL Transaction + <code>SELECT ... FOR UPDATE</code> + <strong>Idempotency Key</strong>.<br>
+              • <strong>Không bao giờ tin giá/giảm giá từ client:</strong> Backend luôn lấy giá sản phẩm từ DB để tính tổng tiền, chặn số lượng âm/bằng 0, và xác thực chữ ký HMAC/Webhook từ cổng thanh toán (VNPay/payOS/Stripe) trước khi kích hoạt đơn.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 8: SERVER, FILE UPLOAD & SUPPLY CHAIN -->
+      <section id="sec-server">
+        <div class="section-header">
+          <span class="section-tag">PHẦN 8</span>
+          <h2>Tấn công Máy chủ (SSRF), Upload Tệp, Cấu hình sai &amp; Chuỗi cung ứng</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>8.1. SSRF (Server-Side Request Forgery)</h3>
+            <p style="font-size:13.4px;"><strong>Kịch bản:</strong> Web có tính năng nhập URL để tải ảnh đại diện, xem trước link (preview) hoặc gửi Webhook. Hacker nhập <code>http://127.0.0.1:6379</code> (quét cổng nội bộ/Redis), <code>http://localhost:8080/admin</code>, hoặc <code>http://169.254.169.254/latest/meta-data/</code> (lấy AWS Cloud IAM credentials!).</p>
+            <div class="box-defense">
+              <h4>Cách phòng thủ</h4>
+              • Chỉ cho phép giao thức <code>https://</code> (chặn <code>file://</code>, <code>gopher://</code>, <code>ftp://</code>).<br>
+              • Dùng Allowlist domain nếu có thể. Nếu phải nhận URL tự do: <strong>phân giải DNS trước rồi chặn mọi dải IP nội bộ</strong> (<code>127.0.0.0/8</code>, <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>, <code>169.254.0.0/16</code>, <code>::1</code>).<br>
+              • Tắt tự động theo HTTP Redirect (vì hacker có thể redirect từ domain công khai sang <code>127.0.0.1</code>) và bật <strong>IMDSv2</strong> trên AWS.
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>8.2. Lỗ hổng Upload File (Web Shell / Stored XSS)</h3>
+            <p style="font-size:13.4px;"><strong>Kịch bản:</strong> Hacker upload file thực thi (<code>shell.php</code>, <code>shell.php.jpg</code>), file <code>.svg</code> / <code>.html</code> chứa mã độc XSS, hoặc sửa giả header <code>Content-Type: image/jpeg</code> để lách bộ lọc sơ sài.</p>
+            <div class="box-defense">
+              <h4>Cách phòng thủ</h4>
+              • <strong>Kiểm tra nội dung thật bằng Magic Bytes</strong> (file signature, VD thư viện <code>file-type</code>) + whitelist đuôi file chặt chẽ (chỉ <code>.jpg</code>, <code>.png</code>, <code>.webp</code>).<br>
+              • Đổi tên file sang UUID ngẫu nhiên (chặn Path Traversal trong tên file).<br>
+              • Tái mã hóa ảnh (re-encode bằng <code>sharp</code>) để xóa metadata/mã độc ẩn.<br>
+              • Lưu trên Object Storage tách biệt (S3/R2/Cloudinary) ở domain riêng, <strong>không nằm trong thư mục thực thi code</strong>; trả về header <code>X-Content-Type-Options: nosniff</code> và <code>Content-Disposition: attachment</code>.
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>8.3. Path Traversal / LFI (Đọc trộm file hệ thống)</h3>
+            <p style="font-size:13.4px;"><strong>Kịch bản:</strong> Endpoint tải tài liệu <code>/api/download?file=report.pdf</code> nối trực tiếp đường dẫn. Hacker truyền <code>?file=../../../../.env</code> hoặc <code>../../../../etc/passwd</code> để đọc sạch biến môi trường, mật khẩu DB, khóa bí mật JWT!</p>
+            <div class="box-defense">
+              <h4>Cách phòng thủ</h4>
+              • Tốt nhất ánh xạ file qua ID trong DB (<code>/api/files/65f...</code>), không dùng tên file trực tiếp.<br>
+              • Nếu dùng tên file: lọc qua <code>path.basename()</code> và luôn xác minh đường dẫn chuẩn hóa <code>path.resolve(BASE_DIR, fileName)</code> bắt buộc bắt đầu bằng <code>BASE_DIR + path.sep</code>.
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>8.4. Cấu hình sai (Misconfiguration) &amp; Chuỗi cung ứng (Supply Chain)</h3>
+            <ul class="clean-list" style="font-size:13.4px;">
+              <li><strong>Lộ thông tin nhạy cảm &amp; Debug:</strong> Để lộ file <code>.env</code>, thư mục <code>.git/</code> công khai; bật <code>NODE_ENV=development</code> trả về toàn bộ Stack Trace lỗi; mở cổng MongoDB (27017), Redis (6379) ra thẳng Internet không mật khẩu. → <em>Khắc phục:</em> Chặn truy cập dotfile ở Nginx, tắt stack trace ở production, đặt DB trong VPC/mạng nội bộ có mật khẩu mạnh.</li>
+              <li><strong>Thư viện &amp; Dependency độc hại (OWASP A03):</strong> Cài nhầm gói giả mạo tên (<em>Typosquatting</em>), dùng thư viện cũ dính lỗ hổng CVE nghiêm trọng, hoặc commit API key lên GitHub (bị bot quét trong vài giây). → <em>Khắc phục:</em> Commit lockfile, chạy <code>npm audit</code> / Dependabot / Snyk trong CI/CD, dùng Secret Scanning (<code>gitleaks</code>) trước khi push, xoay khóa ngay nếu từng lỡ push lên Git.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 9: HEADERS, CODE & MONITORING -->
+      <section id="sec-defense">
+        <div class="section-header">
+          <span class="section-tag">PHẦN 9</span>
+          <h2>Bộ HTTP Security Headers, Code Mẫu Thực Chiến &amp; Giám sát</h2>
+        </div>
+
+        <div class="card">
+          <h3>9.1. Bộ HTTP Security Headers chuẩn (dùng Helmet / Nginx)</h3>
+          <div class="table-wrap" style="margin:6px 0 0;">
+            <table>
+              <thead><tr><th>Header</th><th>Giá trị khuyến nghị</th><th>Tác dụng bảo vệ</th></tr></thead>
+              <tbody>
+                <tr><td><code>Strict-Transport-Security</code></td><td><code>max-age=31536000; includeSubDomains; preload</code></td><td>Ép trình duyệt luôn dùng HTTPS, chống nghe lén MITM &amp; SSL stripping.</td></tr>
+                <tr><td><code>Content-Security-Policy</code></td><td><code>default-src 'self'; script-src 'self'; frame-ancestors 'none'; object-src 'none'</code></td><td>Lá chắn mạnh nhất chống XSS, chặn nhúng iframe (Clickjacking) và chặn tải script lạ.</td></tr>
+                <tr><td><code>X-Content-Type-Options</code></td><td><code>nosniff</code></td><td>Chặn trình duyệt tự đoán (MIME sniffing) biến file ảnh/text thành script thực thi.</td></tr>
+                <tr><td><code>X-Frame-Options</code></td><td><code>DENY</code> (hoặc <code>SAMEORIGIN</code>)</td><td>Tương thích ngược trình duyệt cũ chống Clickjacking.</td></tr>
+                <tr><td><code>Referrer-Policy</code></td><td><code>strict-origin-when-cross-origin</code></td><td>Không làm rò rỉ đường dẫn/query nhạy cảm qua header <code>Referer</code> khi bấm link ra ngoài.</td></tr>
+                <tr><td><code>Permissions-Policy</code></td><td><code>camera=(), microphone=(), geolocation=()</code></td><td>Tắt các API phần cứng trình duyệt không sử dụng.</td></tr>
+                <tr><td><code>Cache-Control</code> (Auth/PII)</td><td><code>no-store, no-cache, must-revalidate</code></td><td>Cấm trình duyệt &amp; proxy lưu cache dữ liệu nhạy cảm / token.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>9.2. Code mẫu thực chiến (Node.js / Express + MongoDB + Axios)</h3>
+          <div class="tabs" id="codeTabs">
+            <button class="tab-btn active" data-tab="c-dos">1. Chống DDoS / Brute Force / Body Bomb</button>
+            <button class="tab-btn" data-tab="c-inj">2. Chống NoSQLi &amp; Mass Assignment</button>
+            <button class="tab-btn" data-tab="c-logic">3. Chống IDOR &amp; Race Condition</button>
+            <button class="tab-btn" data-tab="c-jwt">4. JWT + RTR + Axios Single-Flight</button>
+          </div>
+
+          <!-- Code 1 -->
+          <div class="tab-pane active" id="c-dos">
+            <pre><button class="copy-btn" onclick="copyCode(this)">Copy</button><code>import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import rateLimit from 'express-rate-limit';
+
+const app = express();
+app.disable('x-powered-by'); // Ẩn thông tin framework
+app.set('trust proxy', 1);   // Tin tưởng 1 lớp Reverse Proxy (Nginx/Cloudflare) để lấy đúng IP thật
+
+// 1. Gắn bộ Security Headers chuẩn
+app.use(helmet());
+
+// 2. CORS Allowlist chặt chẽ (KHÔNG dùng '*' khi credentials: true)
+const ALLOWED_ORIGINS = ['https://app.example.com'];
+app.use(cors({
+  origin: (origin, cb) => (!origin || ALLOWED_ORIGINS.includes(origin)) ? cb(null, true) : cb(new Error('CORS blocked')),
+  credentials: true,
+}));
+
+// 3. Chống Payload/JSON Bomb (giới hạn kích thước body)
+app.use(express.json({ limit: '100kb' }));
+
+// 4. Rate Limit chung (chống HTTP Flood) &amp; Rate Limit gắt cho Auth (chống Brute Force)
+const apiLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 300, standardHeaders: true, legacyHeaders: false });
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10, // Tối đa 10 lần thử đăng nhập mỗi 15 phút / IP
+  skipSuccessfulRequests: true,
+  message: { code: 'TOO_MANY_REQUESTS', message: 'Thử lại sau 15 phút.' },
+});
+
+app.use('/api', apiLimiter);
+app.use('/api/auth/login', authLimiter);
+app.use('/api/auth/forgot-password', authLimiter);</code></pre>
+          </div>
+
+          <!-- Code 2 -->
+          <div class="tab-pane" id="c-inj">
+            <div class="code-compare">
+              <div class="code-panel bad">
+                <div class="code-panel-head">❌ SAI — Dính NoSQL Injection &amp; Mass Assignment</div>
+                <pre><code>// Hacker gửi: { "email": {"$ne": null}, "password": {"$ne": null} }
+const user = await User.findOne({
+  email: req.body.email,
+  password: req.body.password,
+});
+
+// Hacker gửi thêm { "role": "admin", "isVerified": true }
+await User.findByIdAndUpdate(req.user.id, req.body);</code></pre>
+              </div>
+              <div class="code-panel good">
+                <div class="code-panel-head">✅ ĐÚNG — Validate Schema (Joi/Zod) + Whitelist trường</div>
+                <pre><code>// Ép kiểu string nghiêm ngặt + loại bỏ mọi field lạ
+const updateProfileSchema = Joi.object({
+  fullName: Joi.string().trim().min(2).max(80).required(),
+  phone: Joi.string().pattern(/^[0-9]{9,11}$/),
+}).options({ stripUnknown: true });
+
+const { value, error } = updateProfileSchema.validate(req.body);
+if (error) return res.status(422).json({ code: 'VALIDATION_ERROR' });
+
+// Chỉ gán tường minh các field đã kiểm duyệt
+await User.findByIdAndUpdate(req.user.id, {
+  $set: { fullName: value.fullName, phone: value.phone },
+});</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Code 3 -->
+          <div class="tab-pane" id="c-logic">
+            <div class="code-compare">
+              <div class="code-panel bad">
+                <div class="code-panel-head">❌ SAI — Dính IDOR &amp; Race Condition (Rút vượt số dư)</div>
+                <pre><code>// IDOR: Không kiểm tra đơn hàng có thuộc về user hiện tại không
+const order = await Order.findById(req.params.id);
+
+// RACE CONDITION: Check-then-Act tách làm 2 bước!
+const wallet = await Wallet.findById(userId);
+if (wallet.balance &gt;= amount) {
+  wallet.balance -= amount;
+  await wallet.save(); // 10 request song song đều vượt qua!
+}</code></pre>
+              </div>
+              <div class="code-panel good">
+                <div class="code-panel-head">✅ ĐÚNG — Kiểm tra Ownership + Atomic Update</div>
+                <pre><code>// Chống IDOR: Bắt buộc lọc kèm userId từ token đã xác thực
+const order = await Order.findOne({ _id: req.params.id, userId: req.user.id });
+if (!order) return res.status(404).json({ code: 'NOT_FOUND' });
+
+// Chống Race Condition: Gộp điều kiện &amp; trừ tiền trong 1 lệnh nguyên tử
+const updated = await Wallet.findOneAndUpdate(
+  { userId, balance: { $gte: amount } },
+  { $inc: { balance: -amount } },
+  { new: true }
+);
+if (!updated) throw new BadRequestError('INSUFFICIENT_BALANCE');</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Code 4 -->
+          <div class="tab-pane" id="c-jwt">
+            <pre><button class="copy-btn" onclick="copyCode(this)">Copy</button><code>// === BACKEND: Verify Access Token &amp; Refresh Token Rotation (SHA-256 + Reuse Detection) ===
+const hashToken = (t) => crypto.createHash('sha256').update(t).digest('hex');
+
+export function verifyAccessToken(token) {
+  const payload = jwt.verify(token, process.env.ACCESS_SECRET, {
+    algorithms: ['HS256'], // Hoặc ['ES256'] với Public Key
+    issuer: 'auth.myapp.com',
+    audience: 'api.myapp.com',
+  });
+  if (payload.typ !== 'access') throw new UnauthorizedError('INVALID_TOKEN_TYPE');
+  return payload;
+}
+
+export async function rotateRefreshToken(rawToken) {
+  const decoded = jwt.verify(rawToken, process.env.REFRESH_SECRET, { algorithms: ['HS256'] });
+  const session = await Session.findById(decoded.sid);
+  if (!session || session.expiresAt &lt;= new Date()) throw new UnauthorizedError('SESSION_EXPIRED');
+
+  const incomingHash = hashToken(rawToken);
+  const match = crypto.timingSafeEqual(Buffer.from(incomingHash, 'hex'), Buffer.from(session.refreshTokenHash, 'hex'));
+  if (!match) {
+    // Phát hiện dùng lại Refresh Token cũ -&gt; HỦY NGAY phiên!
+    await Session.deleteOne({ _id: session._id });
+    throw new UnauthorizedError('TOKEN_REUSE_DETECTED');
+  }
+
+  const newAT = signAccess({ sub: session.userId, sid: session._id, typ: 'access' });
+  const newRT = signRefresh({ sub: session.userId, sid: session._id, jti: crypto.randomUUID(), typ: 'refresh' });
+  const updated = await Session.findOneAndUpdate(
+    { _id: session._id, refreshTokenHash: incomingHash },
+    { $set: { refreshTokenHash: hashToken(newRT) } }
+  );
+  if (!updated) throw new UnauthorizedError('CONCURRENT_REFRESH');
+  return { accessToken: newAT, refreshToken: newRT };
+}
+
+// === FRONTEND: Axios Single-Flight Refresh (Chống bão 401 khi gọi nhiều API song song) ===
+let accessToken = null;
+let refreshPromise = null;
+api.interceptors.response.use(r => r, async (err) => {
+  const req = err.config;
+  if (err.response?.status !== 401 || req._retry || req.url?.includes('/auth/refresh')) return Promise.reject(err);
+  req._retry = true;
+  if (!refreshPromise) {
+    refreshPromise = api.post('/auth/refresh').then(r => (accessToken = r.data.accessToken)).finally(() => { refreshPromise = null; });
+  }
+  req.headers.Authorization = `Bearer ${await refreshPromise}`;
+  return api(req);
+});</code></pre>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>9.3. Logging &amp; Giám sát (Phát hiện sớm khi bị tấn công)</h3>
+            <ul class="clean-list" style="font-size:13.4px;">
+              <li><strong>BẮT BUỘC ghi Audit Log &amp; Cảnh báo:</strong> Đột biến lỗi <code>401/403/429</code>, đăng nhập sai liên tiếp từ 1 IP hoặc vào 1 tài khoản, sự kiện <code>REFRESH_REUSE_DETECTED</code>, thay đổi quyền Role/Admin, xuất dữ liệu hàng loạt, CPU/RAM/DB latency tăng vọt.</li>
+              <li><strong>TUYỆT ĐỐI KHÔNG ghi vào Log:</strong> Mật khẩu, Access/Refresh Token, Cookie, API Key, số thẻ thanh toán, dữ liệu bí mật khách hàng.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>9.4. Quy trình phản ứng nhanh khi Web bị tấn công / sắp sập</h3>
+            <ol class="clean-list" style="font-size:13.4px;padding-left:20px;">
+              <li><strong>Ngăn chặn ngay (Contain):</strong> Bật chế độ <em>Under Attack Mode</em> trên Cloudflare/WAF, chặn dải IP/ASN bất thường, siết chặt Rate Limit.</li>
+              <li><strong>Cắt đứt chiếm quyền:</strong> Nếu nghi lộ khóa ký hoặc DB → Xoay vòng (rotate) ngay toàn bộ Secret/API Key/DB Password và thu hồi tất cả Session.</li>
+              <li><strong>Điều tra &amp; Vá lỗi:</strong> Đọc Access Log / Error Log tìm đúng endpoint bị khai thác, vá mã nguồn và thêm test chống tái diễn.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 10: MASTER REFERENCE MATRIX -->
+      <section id="sec-matrix">
+        <div class="section-header">
+          <span class="section-tag">PHẦN 10</span>
+          <h2>Bảng Tra Cứu Nhanh: Toàn Bộ 32 Kịch Bản Tấn Công Web</h2>
+        </div>
+
+        <div class="filter-bar">
+          <input type="text" id="matrixSearch" class="search-input" placeholder="Tìm nhanh (VD: DDoS, mật khẩu, JWT, MongoDB, XSS, CSRF, IDOR, upload, SSRF, race condition...)" />
+          <div class="chip-group" id="matrixFilters">
+            <button class="chip active" data-cat="all">Tất cả (32)</button>
+            <button class="chip" data-cat="dos">Sập Web / DoS</button>
+            <button class="chip" data-cat="auth">Mật khẩu &amp; Auth</button>
+            <button class="chip" data-cat="jwt">JWT / Token</button>
+            <button class="chip" data-cat="inj">Injection</button>
+            <button class="chip" data-cat="client">Trình duyệt</button>
+            <button class="chip" data-cat="logic">Quyền &amp; Logic</button>
+            <button class="chip" data-cat="server">Server / File / Ops</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="matrixTable">
+            <thead>
+              <tr>
+                <th style="width:18%;">Kịch bản tấn công</th>
+                <th style="width:12%;">Nhóm</th>
+                <th style="width:32%;">Mục tiêu &amp; Cách hacker thực hiện</th>
+                <th style="width:38%;">Cơ chế phòng thủ cốt lõi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- DoS -->
+              <tr data-cat="dos"><td><strong>DDoS L3/L4 (SYN/UDP Flood)</strong></td><td><span class="badge b-cyan">Sập Web</span></td><td>Bơm lưu lượng cực lớn hoặc gói SYN giả làm nghẽn mạng / đầy bảng kết nối.</td><td>Đặt sau CDN/WAF (Cloudflare), ẩn IP Origin, bật SYN Cookies, Firewall chặn IP lạ.</td></tr>
+              <tr data-cat="dos"><td><strong>HTTP Flood (Layer 7)</strong></td><td><span class="badge b-cyan">Sập Web</span></td><td>Spam hàng nghìn request/giây vào API nặng (search, login, export).</td><td>Rate Limit đa tầng (Redis), Caching, bắt buộc Pagination/Max Limit, Bot Challenge.</td></tr>
+              <tr data-cat="dos"><td><strong>Slowloris / Slow HTTP</strong></td><td><span class="badge b-cyan">Sập Web</span></td><td>Gửi từng byte cực chậm để giữ kết nối mở, cạn kiệt worker server.</td><td>Cấu hình chặt Header/Body Timeout và giới hạn connection/IP trên Nginx/Node.js.</td></tr>
+              <tr data-cat="dos"><td><strong>ReDoS (Regex DoS)</strong></td><td><span class="badge b-cyan">Sập Web</span></td><td>Gửi chuỗi độc hại kích hoạt backtracking làm CPU 100%, treo Event Loop.</td><td>Giới hạn độ dài input, tránh Regex lồng nhau, dùng Joi/Zod/validator hoặc engine RE2.</td></tr>
+              <tr data-cat="dos"><td><strong>Payload / Zip / Pixel Bomb</strong></td><td><span class="badge b-cyan">Sập Web</span></td><td>Gửi body JSON siêu lớn hoặc file nén/ảnh bung ra hàng GB làm tràn RAM/đĩa.</td><td>Giới hạn <code>body limit</code> (100kb), giới hạn size giải nén &amp; độ phân giải ảnh, đẩy task nặng vào Queue.</td></tr>
+              <tr data-cat="dos"><td><strong>Database Exhaustion</strong></td><td><span class="badge b-cyan">Sập Web</span></td><td>Khai thác query thiếu index, N+1 query hoặc GraphQL lồng sâu làm sập DB.</td><td>Đánh Index, <code>maxTimeMS</code> timeout, giới hạn độ sâu GraphQL, giới hạn Connection Pool.</td></tr>
+
+              <!-- Auth -->
+              <tr data-cat="auth"><td><strong>Brute Force / Dictionary</strong></td><td><span class="badge b-high">Auth</span></td><td>Thử hàng triệu mật khẩu liên tiếp vào 1 tài khoản.</td><td>Rate Limit IP + Account, Exponential Backoff, CAPTCHA/Turnstile, mật khẩu mạnh + MFA.</td></tr>
+              <tr data-cat="auth"><td><strong>Credential Stuffing</strong></td><td><span class="badge b-high">Auth</span></td><td>Dùng cặp email/mật khẩu bị lộ từ web khác đăng nhập hàng loạt.</td><td>Bật MFA/2FA, kiểm tra mật khẩu bị lộ (HIBP), phát hiện thiết bị/IP lạ, Bot Protection.</td></tr>
+              <tr data-cat="auth"><td><strong>Password Spraying</strong></td><td><span class="badge b-high">Auth</span></td><td>Thử 1–2 mật khẩu phổ biến lên hàng nghìn tài khoản để né khóa từng account.</td><td>Rate Limit theo IP/Subnet, chặn danh sách mật khẩu phổ biến, bật MFA.</td></tr>
+              <tr data-cat="auth"><td><strong>User Enumeration</strong></td><td><span class="badge b-high">Auth</span></td><td>Dò email/username tồn tại dựa vào câu báo lỗi hoặc thời gian phản hồi khác nhau.</td><td>Thông báo lỗi chung chung + Constant-time (chạy dummy bcrypt khi không thấy user).</td></tr>
+              <tr data-cat="auth"><td><strong>Lạm dụng Quên mật khẩu / OTP</strong></td><td><span class="badge b-high">Auth</span></td><td>Dò OTP 6 số, dùng lại link reset, hoặc Host Header Injection cướp link reset.</td><td>Giới hạn ≤5 lần nhập OTP, token reset 256-bit băm SHA-256 (hạn 15p, dùng 1 lần), pin <code>APP_URL</code>.</td></tr>
+              <tr data-cat="auth"><td><strong>Weak Password Hashing</strong></td><td><span class="badge b-high">Auth</span></td><td>Khi lộ DB, bẻ khóa nhanh mật khẩu lưu plaintext hoặc băm MD5/SHA-256.</td><td>Băm bằng <strong>Argon2id</strong> hoặc <strong>bcrypt</strong> (cost ≥10–12) có salt riêng.</td></tr>
+
+              <!-- JWT -->
+              <tr data-cat="jwt"><td><strong><code>alg: "none"</code> / <code>jwt.decode()</code></strong></td><td><span class="badge b-cat">JWT</span></td><td>Xóa chữ ký hoặc sửa payload khi server quên verify chữ ký/thuật toán.</td><td>Luôn dùng <code>jwt.verify()</code> với <code>algorithms</code> allowlist tường minh.</td></tr>
+              <tr data-cat="jwt"><td><strong>Algorithm Confusion (RS→HS)</strong></td><td><span class="badge b-cat">JWT</span></td><td>Lấy Public Key RSA làm HMAC secret để ký token giả dạng HS256.</td><td>Ép cứng 1 thuật toán duy nhất khi verify; tách biệt khóa đối xứng và bất đối xứng.</td></tr>
+              <tr data-cat="jwt"><td><strong>JWT Header Injection (jku/jwk/kid)</strong></td><td><span class="badge b-cat">JWT</span></td><td>Trỏ khóa về server hacker, nhúng khóa giả, hoặc <code>kid: ../../dev/null</code>.</td><td>Bỏ qua <code>jku/jwk/x5u</code> từ header; pin cứng JWKS URI; tra cứu <code>kid</code> qua Map tĩnh.</td></tr>
+              <tr data-cat="jwt"><td><strong>Refresh Token Replay &amp; DB Leak</strong></td><td><span class="badge b-cat">JWT</span></td><td>Dùng trộm Refresh Token lộ từ DB hoặc mạng để xin Access Token vô hạn.</td><td>Lưu <strong>SHA-256 hash</strong> trong DB + <strong>Rotation (dùng 1 lần)</strong> + <strong>Reuse Detection</strong> (hủy phiên).</td></tr>
+              <tr data-cat="jwt"><td><strong>Zombie Session / Token Substitution</strong></td><td><span class="badge b-cat">JWT</span></td><td>Token cũ vẫn dùng được sau logout/ban, hoặc dùng Refresh Token gọi API thường.</td><td>AT sống ngắn (5–15p), Redis Denylist / Active Session / <code>tokenVersion</code>; tách secret &amp; check <code>iss/aud/typ</code>.</td></tr>
+              <tr data-cat="jwt"><td><strong>Parallel 401 Race Condition</strong></td><td><span class="badge b-cat">JWT</span></td><td>Nhiều API cùng trả 401 gọi song song <code>/refresh</code> làm kích hoạt nhầm Reuse Detection.</td><td>Frontend dùng 1 <code>refreshPromise</code> duy nhất; Backend cập nhật hash atomic.</td></tr>
+              <tr data-cat="jwt"><td><strong>Token Sidejacking</strong></td><td><span class="badge b-cat">JWT</span></td><td>Copy Bearer Token mang sang máy khác giả mạo nạn nhân.</td><td>Dùng <strong>BFF</strong>, <strong>DPoP (RFC 9449)</strong>, mTLS hoặc OWASP Token Fingerprint Cookie.</td></tr>
+
+              <!-- Injection -->
+              <tr data-cat="inj"><td><strong>SQL Injection (SQLi)</strong></td><td><span class="badge b-critical">Injection</span></td><td>Chèn cú pháp SQL vào input để vượt đăng nhập, hút hoặc xóa toàn bộ DB.</td><td>100% Parameterized Queries / Prepared Statements, ORM an toàn, DB user quyền tối thiểu.</td></tr>
+              <tr data-cat="inj"><td><strong>NoSQL Injection (MongoDB)</strong></td><td><span class="badge b-critical">Injection</span></td><td>Truyền JSON toán tử (<code>{"$ne": null}</code>, <code>$where</code>) vào body/query.</td><td>Validate schema ép kiểu <code>string</code> (Joi/Zod), lọc ký tự <code>$</code> và <code>.</code>, cấm <code>$where</code>.</td></tr>
+              <tr data-cat="inj"><td><strong>OS Command Injection / SSTI / XXE</strong></td><td><span class="badge b-critical">Injection</span></td><td>Tiêm lệnh shell (<code>; rm -rf</code>), mã template hoặc thực thể XML để chiếm server (RCE).</td><td>Dùng <code>execFile</code>/<code>spawn</code> (<code>shell: false</code>), không nối input vào template, tắt XML DTD.</td></tr>
+
+              <!-- Client -->
+              <tr data-cat="client"><td><strong>XSS (Stored / Reflected / DOM)</strong></td><td><span class="badge b-medium">Trình duyệt</span></td><td>Chạy mã JS độc hại trên trình duyệt nạn nhân để trộm token/dữ liệu.</td><td>Auto-escape, tránh <code>innerHTML</code>/<code>v-html</code>, DOMPurify, <strong>CSP</strong> chặt, HttpOnly Cookie.</td></tr>
+              <tr data-cat="client"><td><strong>CSRF</strong></td><td><span class="badge b-medium">Trình duyệt</span></td><td>Web độc hại ép trình duyệt gửi request kèm Cookie nạn nhân tới web mục tiêu.</td><td><code>SameSite=Lax/Strict</code>, CSRF Token, check <code>Origin</code>, không dùng GET thay đổi dữ liệu.</td></tr>
+              <tr data-cat="client"><td><strong>Clickjacking</strong></td><td><span class="badge b-medium">Trình duyệt</span></td><td>Nhúng trang web vào iframe tàng hình lừa user bấm nhầm nút nguy hiểm.</td><td>Header <code>CSP: frame-ancestors 'none'</code> và <code>X-Frame-Options: DENY</code>.</td></tr>
+              <tr data-cat="client"><td><strong>CORS Misconfiguration &amp; Open Redirect</strong></td><td><span class="badge b-medium">Trình duyệt</span></td><td>Cho phép domain lạ đọc API riêng tư kèm cookie, hoặc chuyển hướng sang web lừa đảo.</td><td>CORS Allowlist chính xác; chỉ cho phép redirect về đường dẫn nội bộ hợp lệ.</td></tr>
+
+              <!-- Logic -->
+              <tr data-cat="logic"><td><strong>IDOR / BOLA &amp; BFLA</strong></td><td><span class="badge b-high">Logic</span></td><td>Đổi ID xem dữ liệu người khác, hoặc user thường gọi thẳng API của Admin.</td><td>Kiểm tra Ownership trong query (<code>userId: req.user.id</code>) và RBAC middleware ở Backend (Deny by Default).</td></tr>
+              <tr data-cat="logic"><td><strong>Mass Assignment</strong></td><td><span class="badge b-high">Logic</span></td><td>Gửi thêm <code>"role": "admin"</code> / <code>"balance"</code> trong JSON khi backend lưu nguyên <code>req.body</code>.</td><td>Whitelist trường bằng DTO/Schema (<code>stripUnknown: true</code>), gán tường minh từng field.</td></tr>
+              <tr data-cat="logic"><td><strong>Race Condition &amp; Sửa giá</strong></td><td><span class="badge b-high">Logic</span></td><td>Bắn nhiều request cùng lúc để rút vượt số dư / dùng lặp voucher, hoặc sửa giá từ client.</td><td>Atomic DB Update / Row Locking / Idempotency Key; luôn tính giá từ DB và verify Webhook thanh toán.</td></tr>
+
+              <!-- Server / File / Ops -->
+              <tr data-cat="server"><td><strong>SSRF</strong></td><td><span class="badge b-critical">Server</span></td><td>Ép server gọi vào IP nội bộ (<code>127.0.0.1</code>, AWS Metadata <code>169.254.169.254</code>).</td><td>Whitelist domain/HTTPS, resolve DNS chặn mọi IP private, tắt redirect, bật IMDSv2.</td></tr>
+              <tr data-cat="server"><td><strong>Unrestricted File Upload &amp; Path Traversal</strong></td><td><span class="badge b-critical">Server</span></td><td>Upload Web Shell / SVG XSS hoặc truyền <code>../../.env</code> đọc file bí mật.</td><td>Check Magic Bytes, đổi tên UUID, lưu S3 tách biệt không thực thi, xác minh <code>path.resolve</code> trong <code>BASE_DIR</code>.</td></tr>
+              <tr data-cat="server"><td><strong>Misconfiguration &amp; Supply Chain</strong></td><td><span class="badge b-critical">Server</span></td><td>Lộ <code>.env</code>/<code>.git</code>, mở cổng DB công khai, stack trace production, gói npm dính CVE/mã độc.</td><td>Đặt DB trong mạng private, tắt debug/stack trace, <code>npm audit</code>/Dependabot, Secret Scanning, rotate key định kỳ.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Theme toggle
+    const htmlEl = document.documentElement;
+    const savedTheme = localStorage.getItem('websec_theme') || 'light';
+    htmlEl.setAttribute('data-theme', savedTheme);
+    function syncThemeBtns() {
+      const dark = htmlEl.getAttribute('data-theme') === 'dark';
+      document.querySelectorAll('.theme-toggle').forEach(b => {
+        b.textContent = dark ? '☀️ Chế độ sáng' : '🌙 Chế độ tối';
+      });
+    }
+    syncThemeBtns();
+    document.querySelectorAll('.theme-toggle').forEach(b => {
+      b.addEventListener('click', () => {
+        const next = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        htmlEl.setAttribute('data-theme', next);
+        localStorage.setItem('websec_theme', next);
+        syncThemeBtns();
+      });
+    });
+
+    // Mobile drawer
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const menuBtn = document.getElementById('menuBtn');
+    const closeMenu = () => { sidebar.classList.remove('open'); overlay.classList.remove('open'); };
+    menuBtn?.addEventListener('click', () => { sidebar.classList.toggle('open'); overlay.classList.toggle('open'); });
+    overlay?.addEventListener('click', closeMenu);
+    document.querySelectorAll('.nav-link').forEach(a => a.addEventListener('click', closeMenu));
+
+    // Active sidebar link on scroll
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('.nav-link');
+    window.addEventListener('scroll', () => {
+      let current = sections[0].id;
+      sections.forEach(sec => { if (window.scrollY >= sec.offsetTop - 120) current = sec.id; });
+      navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + current));
+    });
+
+    // Accordion cards
+    document.querySelectorAll('.atk-header').forEach(h => {
+      h.addEventListener('click', () => h.parentElement.classList.toggle('open'));
+    });
+
+    // Reusable tabs handler
+    function initTabs(containerId) {
+      const wrap = document.getElementById(containerId);
+      if (!wrap) return;
+      const btns = wrap.querySelectorAll('.tab-btn');
+      const panes = Array.from(btns).map(b => document.getElementById(b.dataset.tab));
+      btns.forEach((btn, i) => {
+        btn.addEventListener('click', () => {
+          btns.forEach(b => b.classList.remove('active'));
+          panes.forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          panes[i].classList.add('active');
+        });
+      });
+    }
+    initTabs('jwtTabs');
+    initTabs('codeTabs');
+
+    // Copy code button
+    window.copyCode = function(btn) {
+      const code = btn.nextElementSibling.innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        const old = btn.textContent;
+        btn.textContent = 'Đã copy!';
+        setTimeout(() => btn.textContent = old, 1400);
+      });
+    };
+
+    // Master Matrix Search & Filter
+    const matrixRows = Array.from(document.querySelectorAll('#matrixTable tbody tr'));
+    const matrixSearch = document.getElementById('matrixSearch');
+    let activeMatrixCat = 'all';
+
+    function filterMatrix() {
+      const q = matrixSearch.value.trim().toLowerCase();
+      matrixRows.forEach(row => {
+        const catOk = activeMatrixCat === 'all' || row.dataset.cat === activeMatrixCat;
+        const textOk = !q || row.textContent.toLowerCase().includes(q);
+        row.style.display = (catOk && textOk) ? '' : 'none';
+      });
+    }
+    matrixSearch.addEventListener('input', filterMatrix);
+    document.querySelectorAll('#matrixFilters .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#matrixFilters .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeMatrixCat = chip.dataset.cat;
+        filterMatrix();
+      });
+    });
+  </script>
+</body>
+</html>
